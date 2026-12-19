@@ -1,22 +1,48 @@
 (function () {
   var root = document.documentElement;
-  var TITLES = {
-    en: { index: 'Jae Young Suh · AI Engineer', publications: 'Publications · Jae Young Suh' },
-    ko: { index: '서재영 · AI 엔지니어', publications: '논문 · 서재영' }
+  var page = document.body.dataset.page || 'index';
+  var TEXT = {
+    en: {
+      title: { index: 'Jae Young Suh · AI Engineer', publications: 'Publications · Jae Young Suh', notfound: 'Page not found · Jae Young Suh' },
+      copied: 'Email address copied: '
+    },
+    ko: {
+      title: { index: '서재영 · AI 엔지니어', publications: '논문 · 서재영', notfound: '페이지를 찾을 수 없음 · 서재영' },
+      copied: '이메일 주소를 복사했습니다: '
+    }
   };
-  var page = document.body.querySelector('.page-single') ? 'publications' : 'index';
 
-  // Images only: no right-click save or drag. Text stays selectable and copyable.
-  ['contextmenu', 'dragstart'].forEach(function (type) {
-    document.addEventListener(type, function (e) {
-      if (e.target instanceof HTMLImageElement) e.preventDefault();
-    });
+  // Copy and drag guard. Text cannot be selected, dragged or copied, and the context menu is off
+  // except on links, so "open in new tab" still works. It deters casual copying only: the page
+  // source is public by nature. Keyboard focus and screen readers are not affected.
+  function onLink(target) {
+    return target instanceof Element && !(target instanceof HTMLImageElement) && target.closest('a[href]') !== null;
+  }
+  ['dragstart', 'selectstart', 'copy', 'cut'].forEach(function (type) {
+    document.addEventListener(type, function (e) { e.preventDefault(); });
   });
+  document.addEventListener('contextmenu', function (e) {
+    if (!onLink(e.target)) e.preventDefault();
+  });
+
+  // Short status message. The live region exists from the start so screen readers announce it.
+  var toastEl = document.createElement('div');
+  toastEl.className = 'toast';
+  toastEl.setAttribute('role', 'status');
+  document.body.appendChild(toastEl);
+  var toastTimer;
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add('is-visible');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { toastEl.classList.remove('is-visible'); }, 2600);
+  }
 
   // Language: CSS shows [data-lang] blocks that match <html lang>; this only switches the attribute.
   function setLang(lang) {
     root.lang = lang;
-    document.title = TITLES[lang][page];
+    var title = TEXT[lang].title[page];
+    if (title) document.title = title;
     document.querySelectorAll('[data-set-lang]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.setLang === lang));
     });
@@ -25,6 +51,7 @@
       url.searchParams.set('lang', lang);
       a.href = url.href;
     });
+    if (page === 'notfound') return; // keep the address the visitor typed
     var here = new URL(window.location.href);
     here.searchParams.set('lang', lang);
     history.replaceState(null, '', here);
@@ -70,11 +97,18 @@
   if (themeButton) themeButton.addEventListener('click', toggleTheme);
 
   // The address is joined only when someone clicks, so it is not in the HTML for scrapers.
+  // It is also copied, because text selection is off and not every device has a mail app.
   var mail = document.getElementById('contact-email');
   if (mail) {
     mail.addEventListener('click', function (e) {
       e.preventDefault();
-      window.location.href = 'mailto:' + mail.dataset.mailUser + '@' + mail.dataset.mailDomain;
+      var address = mail.dataset.mailUser + '@' + mail.dataset.mailDomain;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(address).then(function () {
+          toast(TEXT[root.lang === 'ko' ? 'ko' : 'en'].copied + address);
+        }, function () { /* clipboard refused: the mail app still opens */ });
+      }
+      window.location.href = 'mailto:' + address;
     });
   }
 

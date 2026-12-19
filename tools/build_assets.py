@@ -22,7 +22,8 @@ from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = [ROOT / "index.html", ROOT / "publications.html"]
+# Every file whose visible text uses the fonts (script.js holds the copy-toast and title strings)
+PAGES = [ROOT / "index.html", ROOT / "publications.html", ROOT / "404.html", ROOT / "script.js"]
 SOURCE_IMAGES = ROOT / "tools" / "source-images"
 
 # Characters always kept in the sans subset, whatever the pages say today.
@@ -93,6 +94,10 @@ def build_images(fonts_src: Path) -> None:
     build_card(avatar, fonts_src / "PretendardVariable.ttf", ROOT / "img" / "og-card.png")
 
 
+# The home page headline, broken by meaning rather than by width
+TAGLINE = ("I build and evaluate AI systems", "for human behavior modeling", "and context-aware interaction.")
+
+
 def build_card(avatar: Image.Image, font_path: Path, dst: Path) -> None:
     """1200x630 link-preview image for LinkedIn, KakaoTalk, Slack and X."""
     W, H, ink, muted, accent = 1200, 630, (22, 24, 33), (95, 101, 117), (67, 56, 202)
@@ -111,10 +116,11 @@ def build_card(avatar: Image.Image, font_path: Path, dst: Path) -> None:
     x = 450
     draw.text((x, 150), "Jae Young Suh", font=face(68, "Bold"), fill=ink)
     draw.text((x, 238), "서재영 · Founding Engineer, SAPIENSQ", font=face(30, "Medium"), fill=muted)
-    y = 320
-    for line in ["I build AI systems where agents,", "dialogue, and social context converge."]:
-        draw.text((x, y), line, font=face(38, "SemiBold"), fill=ink)
-        y += 54
+    tagline, y = face(36, "SemiBold"), 312
+    for line in TAGLINE:
+        assert draw.textlength(line, font=tagline) <= W - x - 60, line
+        draw.text((x, y), line, font=tagline, fill=ink)
+        y += 48
     draw.rectangle((x, 470, x + 64, 474), fill=accent)
     draw.text((x, 492), "tjwodud04.github.io/intro", font=face(28, "Medium"), fill=accent)
     save(card, dst, optimize=True)
