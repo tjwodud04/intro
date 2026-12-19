@@ -1,0 +1,7 @@
+# GitHub Pages (Jekyll) publishes every file unless excluded here.
+# Build tools, source images and docs stay in the repository but are not served.
+exclude:
+  - tools/
+  - cv/source/
+  - README.md
+  - .gitignore

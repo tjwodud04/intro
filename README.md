@@ -1,65 +1,70 @@
 ### English
 
-#### Overview
-
-This repository contains the source code for a personal GitHub.io portfolio page.
-The site introduces **Jae Young Suh (서재영)** and includes sections such as *About me*, *Experience*, *Publications*, and *Projects*.
+Source of the personal page of **Jae Young Suh (서재영)**, served by GitHub Pages at <https://tjwodud04.github.io/intro/>.
 
 #### Structure
 
 ```
 .
-├── index.html     # Main HTML file – page structure and text content
-├── style.css      # Styling – layout, typography, colors, spacing
-├── script.js      # Language switching, dynamic content handling, navigation highlight
-├── /img           # Image folder (profile picture, logos)
-└── /cv            # Resume files (resume_en.pdf, resume_ko.pdf)
+├── index.html          # Home: About, News, Experience, three recent publications, Projects
+├── publications.html   # Every publication, newest first
+├── style.css           # Layout, light/dark theme, typography
+├── head.js             # Runs before paint: frame guard, language and theme
+├── script.js           # Language and theme toggles, section highlight, email link
+├── fonts/              # Self-hosted font subsets and their OFL licences
+├── img/                # Avatar, company logos, favicons, link-preview card
+├── cv/                 # Resume PDFs (cv/source/ is local only)
+├── tools/              # Asset build script and original images (not published)
+└── _config.yml         # Keeps tools/ and this README off the published site
 ```
 
 #### Features
 
-* Dual language support (**English / Korean**) with persistent state via URL parameter `?lang=en|ko`.
-* Responsive grid layout for profile and content sections.
-* Smooth scrolling and floating navigation bar for section access.
-* Profile image, external icons (Google Scholar, LinkedIn, Hugging Face, GitHub, Email).
-* CV buttons that switch depending on selected language.
-* Publication and project sections formatted as cards with clean typography.
+* English / Korean via `?lang=en|ko`; the language is set before the page is drawn.
+* Light and dark themes that follow the system, with a toggle that remembers the choice.
+* Link-preview card (Open Graph) and structured data (schema.org `Person`).
+* No third-party requests: fonts and images are served from this site.
 
-#### Purpose
+#### Security
 
-The page is intended as a simple self-introduction hub —
-a single-page resume site for linking from GitHub, CVs, or conference submissions.
+GitHub Pages cannot send HTTP security headers, so the page carries them itself:
+
+* A Content-Security-Policy `<meta>` tag: scripts, styles, fonts and images load from this origin only; forms, plugins and `<base>` changes are blocked; Trusted Types guard DOM sinks.
+* `head.js` hides the page inside another site's frame (clickjacking).
+* The email address is assembled on click, so it is not in the HTML.
+* No inline styles or scripts, so the policy needs no `unsafe-inline`.
+
+#### Updating
+
+* Edit the text in `index.html` / `publications.html`, then rebuild fonts and images so new characters are included:
+  `E:/projects/.venv/Scripts/python.exe -I tools/build_assets.py --fonts-src <dir with PretendardVariable.ttf and NanumMyeongjo-Regular.ttf>`
+* Bump the `?v=` value on `style.css`, `head.js` and `script.js` when they change.
+* Fonts: Pretendard and Nanum Myeongjo (SIL OFL 1.1), subset and renamed to *Intro Sans* / *Intro Serif KO* as the licence requires.
 
 ---
 
 ### 한국어
 
-#### 개요
+**서재영(Jae Young Suh)** 개인 소개 페이지의 소스입니다. GitHub Pages로 <https://tjwodud04.github.io/intro/> 에 배포합니다.
 
-이 저장소는 개인 포트폴리오 페이지(`github.io`)를 위한 소스 코드입니다.
-**서재영(Jae Young Suh)** 의 연구·경력·프로젝트를 간결하게 소개하기 위해 제작되었습니다.
+#### 구성
 
-#### 파일 구조
+* `index.html`: 소개, 소식, 경력, 최근 논문 3편, 프로젝트
+* `publications.html`: 전체 논문(최신순)
+* `head.js`: 화면을 그리기 전에 프레임 차단, 언어, 테마를 적용
+* `script.js`: 언어·테마 전환, 현재 섹션 표시, 이메일 링크
+* `fonts/`, `img/`: 사이트에서 직접 제공하는 글꼴과 이미지
+* `tools/`: 자산 생성 스크립트와 원본 이미지(배포하지 않음)
 
-```
-.
-├── index.html     # 메인 페이지 – 전체 구조와 콘텐츠
-├── style.css      # 스타일 정의 – 색상, 여백, 글꼴, 배치
-├── script.js      # 언어 전환, 동적 내용 처리, 네비게이션 강조
-├── /img           # 이미지 폴더 (프로필, 로고 등)
-└── /cv            # 이력서 PDF (resume_en.pdf, resume_ko.pdf)
-```
+#### 보안
 
-#### 주요 기능
+GitHub Pages는 보안 헤더를 보낼 수 없어 페이지 안에서 처리합니다.
 
-* **영문 / 한글 전환** 지원 (`?lang=en` 또는 `?lang=ko`로 유지)
-* 반응형 그리드 레이아웃 및 부드러운 스크롤
-* 오른쪽 플로팅 네비게이션 바로 각 섹션 바로가기
-* Google Scholar, LinkedIn, Hugging Face, GitHub, 이메일 아이콘 링크
-* 선택한 언어에 따라 다른 이력서 버튼 표시
-* Publications 및 Projects는 카드형으로 정돈된 표시
+* CSP `<meta>`: 스크립트·스타일·글꼴·이미지를 이 사이트에서만 불러옴
+* `head.js`: 다른 사이트의 iframe 안에서는 페이지를 숨김(클릭재킹 방지)
+* 이메일 주소는 클릭할 때만 만들어 HTML에 남기지 않음
 
-#### 목적
+#### 수정 방법
 
-이 페이지는 개인을 소개하기 위한 단일 웹페이지 형태의 이력서로,
-GitHub 프로필, 이력서, 학회 제출용 포트폴리오 링크 등으로 활용하기 위한 목적입니다.
+* 본문을 고친 뒤 `tools/build_assets.py`를 다시 실행해 새 글자를 글꼴에 포함합니다.
+* `style.css`, `head.js`, `script.js`를 바꾸면 `?v=` 값을 올립니다.

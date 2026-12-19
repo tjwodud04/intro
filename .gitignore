@@ -1,0 +1,2 @@
+# Resume build sources stay local; only the PDFs in cv/ are published.
+cv/source/

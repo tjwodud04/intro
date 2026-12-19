@@ -1,107 +1,83 @@
-// Security: block right-click, drag, copy, and reverse-engineering shortcuts
 (function () {
-  document.addEventListener('contextmenu', e => e.preventDefault());
-  document.addEventListener('dragstart', e => e.preventDefault());
-  document.addEventListener('copy', e => e.preventDefault());
-  document.addEventListener('cut', e => e.preventDefault());
-  document.addEventListener('selectstart', e => e.preventDefault());
+  var root = document.documentElement;
+  var TITLES = {
+    en: { index: 'Jae Young Suh · AI Engineer', publications: 'Publications · Jae Young Suh' },
+    ko: { index: '서재영 · AI 엔지니어', publications: '논문 · 서재영' }
+  };
+  var page = document.body.querySelector('.page-single') ? 'publications' : 'index';
 
-  document.addEventListener('keydown', e => {
-    const ctrl = e.ctrlKey || e.metaKey;
-    const shift = e.shiftKey;
-    const k = e.key.toLowerCase();
-
-    if (e.key === 'F12') { e.preventDefault(); return; }
-    if (ctrl && shift && ['i', 'j', 'c'].includes(k)) { e.preventDefault(); return; }
-    if (ctrl && ['u', 's', 'a', 'c'].includes(k)) { e.preventDefault(); return; }
+  // Images only: no right-click save or drag. Text stays selectable and copyable.
+  ['contextmenu', 'dragstart'].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      if (e.target instanceof HTMLImageElement) e.preventDefault();
+    });
   });
-})();
 
-(function () {
-  // Highlight active section in toc
-  const links = Array.from(document.querySelectorAll('.toc a'));
-  const map = new Map(links.map(a => [document.querySelector(a.getAttribute('href')), a]));
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      const a = map.get(entry.target);
-      if (!a) return;
-      if (entry.isIntersecting) {
-        links.forEach(l => (l.style.fontWeight = '500'));
-        a.style.fontWeight = '800';
-      }
+  // Language: CSS shows [data-lang] blocks that match <html lang>; this only switches the attribute.
+  function setLang(lang) {
+    root.lang = lang;
+    document.title = TITLES[lang][page];
+    document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.setLang === lang));
     });
-  }, { rootMargin: '-40% 0px -50% 0px', threshold: 0.01 });
-  map.forEach((_, el) => el && observer.observe(el));
-
-  function showLang(lang) {
-    const showEN = lang === 'en';
-
-    // Name & CV toggle
-    const nameEN = document.querySelector('[data-name="en"]');
-    const nameKO = document.querySelector('[data-name="ko"]');
-    const cvEN = document.querySelector('[data-cv="en"]');
-    const cvKO = document.querySelector('[data-cv="ko"]');
-    if (nameEN && nameKO) { nameEN.style.display = showEN ? 'inline' : 'none'; nameKO.style.display = showEN ? 'none' : 'inline'; }
-    if (cvEN && cvKO) { cvEN.style.display = showEN ? '' : 'none'; cvKO.style.display = showEN ? 'none' : ''; }
-
-    // Body content toggle (About/Experience/Projects)
-    document.querySelectorAll('[data-lang]').forEach(el => {
-      el.style.display = (el.dataset.lang === lang) ? '' : 'none';
+    document.querySelectorAll('a[data-keep-lang]').forEach(function (a) {
+      var url = new URL(a.getAttribute('href'), window.location.href);
+      url.searchParams.set('lang', lang);
+      a.href = url.href;
     });
-
-    // Buttons active state
-    document.querySelectorAll('.btn-lang').forEach(b => b.classList.toggle('active', b.dataset.toggleLang === lang));
-
-    // TOC labels
-    const tocTitle = document.querySelector('.toc h4');
-    const tocLinks = document.querySelectorAll('.toc a');
-    if (tocTitle && tocLinks.length >= 4) {
-      const labels = showEN
-        ? { title: 'NAV', about: 'About me', experience: 'Experience', publications: 'Publications', projects: 'Projects' }
-        : { title: '바로가기', about: '소개', experience: '경력', publications: '논문/발표', projects: '프로젝트' };
-      tocTitle.textContent = labels.title;
-      tocLinks[0].textContent = labels.about;
-      tocLinks[1].textContent = labels.experience;
-      tocLinks[2].textContent = labels.publications;
-      tocLinks[3].textContent = labels.projects;
-    }
-
-    // Publications localization for accepted papers
-    const pubStatusElements = document.querySelectorAll('#publications .publication-status');
-
-    pubStatusElements.forEach((el, idx) => {
-      if (idx === 0) {
-        // First paper: PPoGA
-        el.textContent = showEN
-          ? 'Accepted to GMLLM 2025 (Frontiers in Graph Machine Learning for the Large Model Era), CIKM 2025 Workshop'
-          : 'GMLLM 2025 (Frontiers in Graph Machine Learning for the Large Model Era), CIKM 2025 Workshop 에 채택됨';
-      } else if (idx === 1) {
-        // Second paper: Emotion-Aware
-        el.textContent = showEN
-          ? 'Accepted to ProActLLM 2025 (Proactive Conversational Information Seeking with Large Language Models), CIKM 2025 Workshop'
-          : 'ProActLLM 2025 (Proactive Conversational Information Seeking with Large Language Models), CIKM 2025 Workshop 에 채택됨';
-      }
-    });
-    document.querySelectorAll('#publications .item .meta').forEach(el => {
-      if (/Korea Computer Congress|한국컴퓨터종합학술대회/.test(el.textContent)) {
-        el.textContent = showEN
-          ? 'Korea Computer Congress (KCC) 2023, pp. 286-288'
-          : '한국컴퓨터종합학술대회 (KCC) 2023, pp. 286-288';
-      }
-    });
-
-    // Update URL (?lang=)
-    const url = new URL(window.location);
-    url.searchParams.set('lang', lang);
-    history.replaceState({}, '', url);
+    var here = new URL(window.location.href);
+    here.searchParams.set('lang', lang);
+    history.replaceState(null, '', here);
   }
 
-  // Bind language buttons after DOM ready
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-toggle-lang]').forEach(btn =>
-      btn.addEventListener('click', () => showLang(btn.dataset.toggleLang))
-    );
-    const initLang = new URLSearchParams(location.search).get('lang') === 'ko' ? 'ko' : 'en';
-    showLang(initLang);
+  // Theme: flip between light and dark and remember the choice.
+  function currentTheme() {
+    if (root.dataset.theme) return root.dataset.theme;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function toggleTheme() {
+    var next = currentTheme() === 'dark' ? 'light' : 'dark';
+    var apply = function () { root.dataset.theme = next; };
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !reduce) document.startViewTransition(apply); else apply();
+    try { window.localStorage.setItem('theme', next); } catch (e) { /* storage blocked: choice lasts this visit */ }
+  }
+
+  // Highlight the section in view (index page only).
+  function watchSections() {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.site-nav a[href^="#"]'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (l) { l.classList.remove('is-active'); l.removeAttribute('aria-current'); });
+        var a = byId[entry.target.id];
+        if (a) { a.classList.add('is-active'); a.setAttribute('aria-current', 'true'); }
+      });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    Object.keys(byId).forEach(function (id) {
+      var section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
+  }
+
+  document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.dataset.setLang); });
   });
+  var themeButton = document.querySelector('.theme-toggle');
+  if (themeButton) themeButton.addEventListener('click', toggleTheme);
+
+  // The address is joined only when someone clicks, so it is not in the HTML for scrapers.
+  var mail = document.getElementById('contact-email');
+  if (mail) {
+    mail.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.location.href = 'mailto:' + mail.dataset.mailUser + '@' + mail.dataset.mailDomain;
+    });
+  }
+
+  setLang(root.lang === 'ko' ? 'ko' : 'en');
+  watchSections();
 })();
