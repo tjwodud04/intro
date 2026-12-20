@@ -88,14 +88,12 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoratio
   max-width: 1120px; margin: 0 auto; padding: 0 24px; min-height: var(--header-h);
   display: flex; align-items: center; gap: 20px;
 }
-.brand { font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
-.brand:hover { text-decoration: none; }
-.site-nav { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.site-nav { display: flex; gap: 2px; margin-left: -10px; overflow-x: auto; scrollbar-width: none; }
 .site-nav::-webkit-scrollbar { display: none; }
 .site-nav a { padding: 6px 10px; border-radius: 8px; font-size: 14px; color: var(--muted); white-space: nowrap; }
 .site-nav a:hover { color: var(--fg); text-decoration: none; background: var(--accent-soft); }
 .site-nav a.is-active { color: var(--fg); font-weight: 600; }
-.header-actions { display: flex; align-items: center; gap: 8px; }
+.header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 
 .lang-switch { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 999px; }
 .lang-switch button {
@@ -257,10 +255,6 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 20px); }
 .toast:empty { display: none; }
 .toast.is-visible { opacity: 1; translate: -50% 0; }
 
-/* Footer */
-.site-footer { border-top: 1px solid var(--line); }
-.site-footer p { max-width: 1120px; margin: 0 auto; padding: 22px 24px 32px; font-size: 13px; color: var(--muted); }
-
 /* Motion only when the visitor allows it */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
@@ -278,8 +272,8 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 20px); }
 }
 @media (max-width: 720px) {
   .header-inner { flex-wrap: wrap; gap: 6px 12px; padding: 10px 16px 6px; }
-  .site-nav { order: 3; width: 100%; margin: 0 -10px; }
-  .header-actions { margin-left: auto; }
+  .site-nav { order: 3; width: calc(100% + 12px); margin: 0 -6px; gap: 0; }
+  .site-nav a { padding: 6px; }
   section[id] { scroll-margin-top: 112px; }
   .page { padding: 24px 16px 56px; }
   .item { padding: 16px; }
@@ -297,5 +291,4 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 20px); }
   .page { display: block; max-width: none; padding: 0; }
   .profile { position: static; text-align: left; margin-bottom: 16px; }
   .item { break-inside: avoid; }
-  .site-footer p { padding: 12px 0 0; }
 }
